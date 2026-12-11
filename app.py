@@ -82,15 +82,24 @@ CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 html, body, [class*="css"], .stApp { font-family: 'Plus Jakarta Sans', sans-serif; color: #0F2A3A; }
 .stApp { background: #F3F9FB; }
-header[data-testid="stHeader"] { background: transparent; height: 0; }
+header[data-testid="stHeader"] {
+  background: transparent;
+  height: 0 !important;
+  min-height: 0 !important;
+}
 .block-container, [data-testid="stMainBlockContainer"] {
   max-width: 100% !important;
   padding-top: 0rem !important;
   padding-left: 1.5rem !important;
   padding-right: 1.5rem !important;
   padding-bottom: 3rem;
+}/* Rapatkan bagian atas sidebar */
+[data-testid="stSidebarHeader"] {
+ display: none !important;
 }
-
+[data-testid="stSidebarUserContent"] {
+  padding-top: 0.8rem !important;
+}
 .topbar { display:flex; align-items:center; justify-content:space-between; padding:.2rem .3rem .9rem; }
 .brand { font-weight:800; font-size:1.35rem; color:#0B4F6C; }
 .brand span { color:#FF7A59; }
@@ -99,7 +108,7 @@ header[data-testid="stHeader"] { background: transparent; height: 0; }
 .hero {
   position: relative;
   overflow: hidden;
-  border-radius: 0 0 28px 28px;
+  border-radius: 0;
   margin: 0 -1.5rem 1rem;
   padding: 3.4rem 1.5rem 7rem;
   text-align: center;
