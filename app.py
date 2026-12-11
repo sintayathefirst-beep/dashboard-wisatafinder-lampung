@@ -815,8 +815,8 @@ def main() -> None:
                 f'<img src="data:image/png;base64,{b64_logo}" '
                 'style="width:42px;height:42px;object-fit:contain;border-radius:8px;flex-shrink:0;" alt="Logo">'
             )
-bg_path = Path("assets/background.jpg")
-if bg_path.exists():
+        bg_path = Path("assets/background.jpg")
+        if bg_path.exists():
             b64_bg = base64.b64encode(bg_path.read_bytes()).decode("ascii")
             st.markdown(
                 f"""
