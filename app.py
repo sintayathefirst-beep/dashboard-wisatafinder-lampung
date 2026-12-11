@@ -82,16 +82,31 @@ CSS = """
 html, body, [class*="css"], .stApp { font-family: 'Plus Jakarta Sans', sans-serif; color: #0F2A3A; }
 .stApp { background: #F3F9FB; }
 header[data-testid="stHeader"] { background: transparent; }
-.block-container { max-width: 1240px; padding-top: 1rem; padding-bottom: 3rem; }
+.block-container, [data-testid="stMainBlockContainer"] {
+  max-width: 100% !important;
+  padding-top: 0rem !important;
+  padding-left: 1.5rem !important;
+  padding-right: 1.5rem !important;
+  padding-bottom: 3rem;
+}
 
 .topbar { display:flex; align-items:center; justify-content:space-between; padding:.2rem .3rem .9rem; }
 .brand { font-weight:800; font-size:1.35rem; color:#0B4F6C; }
 .brand span { color:#FF7A59; }
 .topnote { font-size:.85rem; color:#4B6A7A; font-weight:600; }
 
-.hero { position:relative; overflow:hidden; border-radius:28px; padding:3.4rem 1.5rem 7rem; text-align:center; color:#fff;
-  background:linear-gradient(125deg,#FF9A6B,#FF7A8E 28%,#1FB5BF 62%,#0B5F86); background-size:300% 300%;
-  animation:seaShift 22s ease infinite; }
+.hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0 0 28px 28px;
+  margin: 0 -1.5rem 1rem;
+  padding: 3.4rem 1.5rem 7rem;
+  text-align: center;
+  color: #fff;
+  background: linear-gradient(125deg,#FF9A6B,#FF7A8E 28%,#1FB5BF 62%,#0B5F86);
+  background-size: 300% 300%;
+  animation: seaShift 22s ease infinite;
+}
 .hero.photo { background-size:cover; background-position:center; animation:pan 40s ease-in-out infinite alternate; }
 @keyframes seaShift { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
 @keyframes pan { from{background-position:0% 50%} to{background-position:100% 50%} }
