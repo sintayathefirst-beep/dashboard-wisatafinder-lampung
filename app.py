@@ -815,7 +815,23 @@ def main() -> None:
                 f'<img src="data:image/png;base64,{b64_logo}" '
                 'style="width:42px;height:42px;object-fit:contain;border-radius:8px;flex-shrink:0;" alt="Logo">'
             )
-
+bg_path = Path("assets/background.jpg")
+        if bg_path.exists():
+            b64_bg = base64.b64encode(bg_path.read_bytes()).decode("ascii")
+            st.markdown(
+                f"""
+                <style>
+                section[data-testid="stSidebar"] {{
+                    background-image:
+                        linear-gradient(rgba(243, 249, 251, 0.78), rgba(243, 249, 251, 0.86)),
+                        url("data:image/jpeg;base64,{b64_bg}");
+                    background-size: cover;
+                    background-position: center;
+                }}
+                </style>
+                """,
+                unsafe_allow_html=True,
+            )
         st.markdown(
             '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:0.85rem;margin-bottom:0.85rem;border-bottom:1px solid #DCEBF1;">'
             '<div>'
