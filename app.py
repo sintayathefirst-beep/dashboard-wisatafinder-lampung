@@ -690,6 +690,29 @@ def render_cards(sub: pd.DataFrame, prefix: str) -> None:
                     show_detail(r._asdict(), url)
                 b3.link_button("Maps", maps_url(r.tempat, r.kabupaten_kota), icon=":material/map:", width="stretch")
 
+# assets
+from pathlib import Path
+import streamlit as st
+
+folder_wisata = Path("assets/wisata")
+ekstensi_valid = {".jpg", ".jpeg", ".png", ".webp"}
+
+# rglob("*") otomatis mencari gambar hingga ke dalam subfolder (misal: foto/)
+daftar_gambar = sorted(
+    [p for p in folder_wisata.rglob("*") if p.suffix.lower() in ekstensi_valid]
+)
+
+if not daftar_gambar:
+    st.warning("Belum ada file gambar di folder assets/wisata.")
+else:
+    kolom = st.columns(3)  # Bagi tampilan menjadi 3 kolom
+    for idx, path_gambar in enumerate(daftar_gambar):
+        with kolom[idx % 3]:
+            st.image(
+                str(path_gambar),
+                caption=path_gambar.stem.replace("_", " ").title(),
+                use_container_width=True,
+            )
 
 # ============================== APLIKASI ==============================
 def main() -> None:
