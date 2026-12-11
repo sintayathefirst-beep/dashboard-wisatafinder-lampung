@@ -25,7 +25,7 @@ st.set_page_config(
     page_title="WeekendFinder Lampung",
     page_icon="🏖️",
     layout="wide",
-    initial_sidebar_state="collapsed",
+    initial_sidebar_state="expanded",
 )
 
 CLAUDE_MODEL = "claude-sonnet-5-5"
@@ -81,7 +81,7 @@ CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 html, body, [class*="css"], .stApp { font-family: 'Plus Jakarta Sans', sans-serif; color: #0F2A3A; }
 .stApp { background: #F3F9FB; }
-header[data-testid="stHeader"] { background: transparent; }
+header[data-testid="stHeader"] { background: transparent; height: 0; }
 .block-container, [data-testid="stMainBlockContainer"] {
   max-width: 100% !important;
   padding-top: 0rem !important;
@@ -705,30 +705,6 @@ def render_cards(sub: pd.DataFrame, prefix: str) -> None:
                     show_detail(r._asdict(), url)
                 b3.link_button("Maps", maps_url(r.tempat, r.kabupaten_kota), icon=":material/map:", width="stretch")
 
-# assets
-from pathlib import Path
-import streamlit as st
-
-folder_wisata = Path("assets/wisata")
-ekstensi_valid = {".jpg", ".jpeg", ".png", ".webp"}
-
-# rglob("*") otomatis mencari gambar hingga ke dalam subfolder (misal: foto/)
-daftar_gambar = sorted(
-    [p for p in folder_wisata.rglob("*") if p.suffix.lower() in ekstensi_valid]
-)
-
-if not daftar_gambar:
-    st.warning("Belum ada file gambar di folder assets/wisata.")
-else:
-    kolom = st.columns(3)  # Bagi tampilan menjadi 3 kolom
-    for idx, path_gambar in enumerate(daftar_gambar):
-        with kolom[idx % 3]:
-            st.image(
-                str(path_gambar),
-                caption=path_gambar.stem.replace("_", " ").title(),
-                use_container_width=True,
-            )
-
 # ============================== APLIKASI ==============================
 def main() -> None:
     st.markdown(CSS, unsafe_allow_html=True)
@@ -772,18 +748,35 @@ def main() -> None:
         col.markdown(f'<div class="feat"><div class="t">{t}</div><div class="d">{d}</div></div>', unsafe_allow_html=True)
     st.write("")
 
-    with st.container(border=True):
+    with st.sidebar:
         st.markdown('<div class="panel-title">🔎 Temukan wisata akhir pekan</div>', unsafe_allow_html=True)
-        c1, c2, c3 = st.columns([3, 2.4, 1])
-        c1.text_input("Nama tempat", key="q", placeholder="Contoh: Pahawang, Mutun, air terjun…", icon=":material/search:")
-        c2.multiselect("Kabupaten/Kota", sorted(df["kabupaten_kota"].unique()), key="regions", placeholder="Semua kabupaten/kota")
-        c3.markdown('<div style="height:1.75rem"></div>', unsafe_allow_html=True)
-        c3.button("Reset", on_click=reset_filters, args=(lo, hi), icon=":material/restart_alt:", width="stretch")
-        st.pills("Kategori", ["Semua"] + list(CATS) + ["Lainnya"], key="cat",
-                 format_func=lambda c: f"{CAT_ICONS.get(c, '')} {c}")
-        d1, d2 = st.columns(2)
-        d1.slider("Rentang rating", lo, hi, step=0.1, key="rr")
-        d2.selectbox("Urutkan berdasarkan", list(SORTS), key="sort")
+        st.text_input(
+            "Nama tempat",
+            key="q",
+            placeholder="Contoh: Pahawang, Mutun, air terjun…",
+            icon=":material/search:",
+        )
+        st.multiselect(
+            "Kabupaten/Kota",
+            sorted(df["kabupaten_kota"].unique()),
+            key="regions",
+            placeholder="Semua kabupaten/kota",
+        )
+        st.pills(
+            "Kategori",
+            ["Semua"] + list(CATS) + ["Lainnya"],
+            key="cat",
+            format_func=lambda c: f"{CAT_ICONS.get(c, '')} {c}",
+        )
+        st.slider("Rentang rating", lo, hi, step=0.1, key="rr")
+        st.selectbox("Urutkan berdasarkan", list(SORTS), key="sort")
+        st.button(
+            "Reset filter",
+            on_click=reset_filters,
+            args=(lo, hi),
+            icon=":material/restart_alt:",
+            width="stretch",
+        )
 
     f = df
     if st.session_state.regions:
@@ -938,3 +931,26 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+# assets
+from pathlib import Path
+import streamlit as st
+
+folder_wisata = Path("assets/wisata")
+ekstensi_valid = {".jpg", ".jpeg", ".png", ".webp"}
+
+# rglob("*") otomatis mencari gambar hingga ke dalam subfolder (misal: foto/)
+daftar_gambar = sorted(
+    [p for p in folder_wisata.rglob("*") if p.suffix.lower() in ekstensi_valid]
+)
+
+if not daftar_gambar:
+    st.warning("Belum ada file gambar di folder assets/wisata.")
+else:
+    kolom = st.columns(3)  # Bagi tampilan menjadi 3 kolom
+    for idx, path_gambar in enumerate(daftar_gambar):
+        with kolom[idx % 3]:
+            st.image(
+                str(path_gambar),
+                caption=path_gambar.stem.replace("_", " ").title(),
+                use_container_width=True,
+            )
