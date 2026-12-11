@@ -808,12 +808,13 @@ def main() -> None:
             )
 
         st.markdown(
-            '<div style="display:flex;align-items:center;gap:10px;padding-bottom:0.85rem;margin-bottom:0.85rem;border-bottom:1px solid #DCEBF1;">'
-            f'{logo_html}'
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:0.85rem;margin-bottom:0.85rem;border-bottom:1px solid #DCEBF1;">'
             '<div>'
-            '<div class="brand" style="font-size:1.15rem;line-height:1.2;">Wisata<span>Finder</span> Lampung</div>'
+            '<div class="brand" style="font-size:1.12rem;line-height:1.2;">🏖️ Wisata<span>Finder</span> Lampung</div>'
             '<div class="topnote" style="font-size:0.75rem;">Rating &amp; ulasan wisata sekitar Lampung</div>'
-            '</div></div>',
+            '</div>'
+            f'{logo_html}'
+            '</div>',
             unsafe_allow_html=True,
         )
         st.markdown('<div class="panel-title">🔎 Temukan wisata akhir pekan</div>', unsafe_allow_html=True)
