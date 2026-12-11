@@ -771,9 +771,6 @@ def main() -> None:
         st.session_state.setdefault(k, v)
     st.session_state.setdefault("favs", set())
 
-    st.markdown('<div class="topbar"><div class="brand">🏖️ Weekend<span>Finder</span> Lampung</div>'
-                '<div class="topnote">Rating &amp; ulasan wisata sekitar Lampung</div></div>', unsafe_allow_html=True)
-
     plist = list(df[df["jumlah_ulasan"] >= 100].sort_values(["rating", "jumlah_ulasan"], ascending=False).head(4).itertuples())
     with st.spinner("Menyiapkan foto…"):
         photos = get_photos([(r.tempat, r.kabupaten_kota, r.foto) for r in plist])
@@ -801,6 +798,24 @@ def main() -> None:
     st.write("")
 
     with st.sidebar:
+        logo_path = Path("assets/logo.png")
+        logo_html = ""
+        if logo_path.exists():
+            b64_logo = base64.b64encode(logo_path.read_bytes()).decode("ascii")
+            logo_html = (
+                f'<img src="data:image/png;base64,{b64_logo}" '
+                'style="width:42px;height:42px;object-fit:contain;border-radius:8px;flex-shrink:0;" alt="Logo">'
+            )
+
+        st.markdown(
+            '<div style="display:flex;align-items:center;gap:10px;padding-bottom:0.85rem;margin-bottom:0.85rem;border-bottom:1px solid #DCEBF1;">'
+            f'{logo_html}'
+            '<div>'
+            '<div class="brand" style="font-size:1.15rem;line-height:1.2;">Wisata<span>Finder</span> Lampung</div>'
+            '<div class="topnote" style="font-size:0.75rem;">Rating &amp; ulasan wisata sekitar Lampung</div>'
+            '</div></div>',
+            unsafe_allow_html=True,
+        )
         st.markdown('<div class="panel-title">🔎 Temukan wisata akhir pekan</div>', unsafe_allow_html=True)
         st.text_input(
             "Nama tempat",
