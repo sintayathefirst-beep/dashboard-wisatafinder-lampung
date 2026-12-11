@@ -5,6 +5,7 @@ import re
 import urllib.error
 import urllib.parse
 import urllib.request
+import base64
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Optional, Tuple
@@ -333,10 +334,61 @@ def photo_store() -> dict:
     return {}
 
 
+def _norm_name(text: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+@st.cache_resource
+def local_photo_index() -> dict:
+    """Peta nama_normalisasi -> Path file gambar di folder assets/wisata."""
+    folder = Path("assets/wisata")
+    if not folder.exists():
+        return {}
+    exts = {".jpg", ".jpeg", ".png", ".webp"}
+    return {
+        _norm_name(p.stem): p
+        for p in folder.rglob("*")
+        if p.is_file() and p.suffix.lower() in exts
+    }
+
+
+def _find_local_photo(name: str) -> Optional[str]:
+    idx = local_photo_index()
+    if not idx:
+        return None
+    key = _norm_name(name)
+    path = idx.get(key)
+    if path is None:
+        # Cadangan: cocokkan jika nama file memuat kata kunci utama nama tempat
+        tokens = _tokens(name)
+        for k, p in idx.items():
+            if tokens and all(t in k for t in tokens):
+                path = p
+                break
+    if path is None:
+        return None
+    mime = "image/png" if path.suffix.lower() == ".png" else ("image/webp" if path.suffix.lower() == ".webp" else "image/jpeg")
+    b64 = base64.b64encode(path.read_bytes()).decode("ascii")
+    return f"data:{mime};base64,{b64}"
+
+
 def get_photos(items: list) -> dict:
-    """items: [(tempat, kabupaten, foto_dari_excel)] -> {(tempat, kabupaten): url atau None}. Dicari paralel lalu disimpan."""
+    """Urutan prioritas: Excel -> folder lokal assets/wisata -> pencarian online."""
     store = photo_store()
-    todo = [(n, r) for n, r, f in items if not f and (n, r) not in store]
+    local_hits = {}
+    todo = []
+    for n, r, f in items:
+        if f:
+            continue
+        if (n, r) in store:
+            continue
+        local_uri = _find_local_photo(n)
+        if local_uri:
+            local_hits[(n, r)] = local_uri
+            store[(n, r)] = local_uri
+        else:
+            todo.append((n, r))
+
     if todo:
         try:
             brave_key = st.secrets.get("BRAVE_API_KEY") or os.environ.get("BRAVE_API_KEY")
@@ -345,8 +397,8 @@ def get_photos(items: list) -> dict:
         with ThreadPoolExecutor(max_workers=8) as ex:
             for key, url in zip(todo, ex.map(lambda x: fetch_photo(x[0], x[1], brave_key), todo)):
                 store[key] = url
-    return {(n, r): (f or store.get((n, r))) for n, r, f in items}
 
+    return {(n, r): (f or local_hits.get((n, r)) or store.get((n, r))) for n, r, f in items}
 
 def safe_url(u: str) -> str:
     return html.escape(u.replace("'", "%27").replace('"', "%22"))
