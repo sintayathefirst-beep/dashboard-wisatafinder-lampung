@@ -882,15 +882,19 @@ def main() -> None:
         '<p>Cari pantai, pulau, air terjun, dan taman terbaik. Bandingkan rating, lihat peta, dan tanya asisten pintar dalam satu tempat.</p>'
         f'<div class="picks"><span class="pick">✨ Pilihan:</span>{picks_html}</div></div>', unsafe_allow_html=True)
 
+    st.session_state.setdefault("tab", "find")
     feats = [
-        ("🏝️ Jelajahi Wisata", "Skor, ulasan, dan foto tiap tempat"),
-        ("🗺️ Peta & Grafik", "Sebaran lokasi dan diagram wisata"),
-        ("🔬 Analisis K-Means", "Klaster wisata per kabupaten/kota"),
-        ("❤️ Favorit", "Daftar destinasi pilihan yang disimpan"),
-        ("📋 Informasi Dataset", "Ringkasan dan unduh data bersih (CSV)"),
+        ("find", "🏝️ Jelajahi Wisata", "Skor, ulasan, dan foto tiap tempat"),
+        ("map", "🗺️ Peta & Grafik", "Sebaran lokasi dan diagram wisata"),
+        ("km", "🔬 Analisis K-Means", "Klaster wisata per kabupaten/kota"),
+        ("fav", "❤️ Favorit", "Daftar destinasi pilihan yang disimpan"),
+        ("info", "📋 Informasi Dataset", "Ringkasan dan unduh data bersih (CSV)"),
     ]
-    for col, (t, d) in zip(st.columns(5), feats):
-        col.markdown(f'<div class="feat"><div class="t">{t}</div><div class="d">{d}</div></div>', unsafe_allow_html=True)
+    for col, (key, t, d) in zip(st.columns(5), feats):
+        is_active = st.session_state.tab == key
+        if col.button(f"**{t}**  \n{d}", key=f"nav_{key}", type="primary" if is_active else "secondary", width="stretch"):
+            st.session_state.tab = key
+            st.rerun()
     st.write("")
 
     with st.sidebar:
@@ -975,10 +979,9 @@ def main() -> None:
     k2.metric("Rata-rata rating", f"{f['rating'].mean():.2f}" if len(f) else "-", border=True)
     k3.metric("Total ulasan", f"{int(f['jumlah_ulasan'].sum()):,}", border=True)
     k4.metric("Kabupaten/kota", int(f["kabupaten_kota"].nunique()), border=True)
-    t_find, t_map, t_km, t_fav, t_info = st.tabs(
-        ["🏝️ Jelajahi Wisata", "🗺️ Peta & Grafik", "🔬 Analisis K-Means", "❤️ Favorit", "📋 Informasi Dataset"])
+    
 
-    with t_find:
+    if st.session_state.tab == "find":
         st.caption(f"Menampilkan {min(st.session_state.shown, len(f)):,} dari {len(f):,} hasil")
         if f.empty:
             st.info("Tidak ada hasil. Longgarkan filter atau klik Reset filter.")
@@ -989,7 +992,7 @@ def main() -> None:
                     st.session_state.shown += 12
                     st.rerun()
 
-    with t_map:
+    elif st.session_state.tab == "map":
         if f.empty:
             st.info("Tidak ada data untuk ditampilkan. Ubah filter di atas.")
         else:
@@ -998,7 +1001,7 @@ def main() -> None:
             st.plotly_chart(bar_chart(f, metric), width="stretch")
             st.plotly_chart(map_chart(f), width="stretch")
 
-    with t_km:
+    elif st.session_state.tab == "km":
         if not HAS_SK:
             st.warning("Tambahkan `scikit-learn` ke requirements.txt, lalu Reboot app, agar analisis K-Means aktif.")
         else:
@@ -1052,7 +1055,7 @@ def main() -> None:
             st.info("Jumlah ulasan online menggambarkan popularitas digital, bukan jumlah kunjungan sebenarnya. "
                     "Data resmi 2024 mencatat 17.875.613 perjalanan ke Lampung, dan Bandar Lampung tertinggi dengan 3.672.889 perjalanan (dikutip dari jurnal).")
 
-    with t_fav:
+    elif st.session_state.tab == "fav":
         fav_df = df.loc[sorted(st.session_state.favs)] if st.session_state.favs else df.iloc[0:0]
         if fav_df.empty:
             st.info("Belum ada favorit. Klik 🤍 Favorit pada kartu wisata untuk menyimpannya di sini.")
@@ -1060,7 +1063,7 @@ def main() -> None:
             st.caption(f"{len(fav_df)} tempat tersimpan")
             render_cards(fav_df, "f")
 
-    with t_info:
+    elif st.session_state.tab == "info":
         scope = st.radio("Tampilkan untuk", ["Hasil filter", "Seluruh dataset"], horizontal=True)
         info = f if scope == "Hasil filter" else df
         m1, m2, m3, m4 = st.columns(4)
