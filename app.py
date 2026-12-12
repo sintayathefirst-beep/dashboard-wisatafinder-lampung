@@ -181,10 +181,29 @@ label[data-testid="stWidgetLabel"] p { font-weight:700; font-size:.85rem; color:
 .stButton > button:hover, .stLinkButton > a:hover, .stDownloadButton > button:hover { transform:translateY(-1px); box-shadow:0 6px 14px rgba(11,79,108,.16); border-color:#0FA3B1 !important; }
 [data-testid="stVerticalBlockBorderWrapper"] .stButton > button, [data-testid="stVerticalBlockBorderWrapper"] .stLinkButton > a { font-size:.82rem; padding:.3rem .5rem; min-height:2.3rem; }
 @media (prefers-reduced-motion: reduce) { .hero, .hero::before, .hero::after, .slide { animation:none; } .slide:first-child { opacity:1; } }
+
+/* Tombol Chatbot mengambang di pojok kanan bawah */
+[data-testid="stPopover"] {
+  position: fixed !important;
+  top: 14px;
+  right: 24px;
+  z-index: 9999;
+}
+[data-testid="stPopover"] > button {
+  background: linear-gradient(135deg, #0FA3B1, #0B5F86) !important;
+  color: #fff !important;
+  border: none !important;
+  border-radius: 999px !important;
+  padding: 0.65rem 1.25rem !important;
+  box-shadow: 0 8px 24px rgba(11, 79, 108, 0.35) !important;
+}
+[data-testid="stPopover"] > button p {
+  color: #fff !important;
+  font-weight: 700 !important;
+}
+
 </style>
 """
-
-
 # ============================== DATA ==============================
 def categorize(name: str) -> str:
     low = name.lower()
