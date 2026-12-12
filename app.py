@@ -193,13 +193,27 @@ label[data-testid="stWidgetLabel"] p { font-weight:700; font-size:.85rem; color:
   z-index: 9999;
 }
 [data-testid="stPopover"] > button {
-  background: linear-gradient(135deg, #0FA3B1, #0B5F86) !important;
-  color: #fff !important;
-  border: none !important;
-  border-radius: 999px !important;
-  padding: 0.65rem 1.25rem !important;
-  box-shadow: 0 8px 24px rgba(11, 79, 108, 0.35) !important;
+@keyframes chatPulse {
+  0%   { box-shadow: 0 6px 20px rgba(255, 122, 89, 0.45), 0 0 0 0 rgba(255, 122, 89, 0.55); }
+  70%  { box-shadow: 0 6px 20px rgba(255, 122, 89, 0.45), 0 0 0 12px rgba(255, 122, 89, 0); }
+  100% { box-shadow: 0 6px 20px rgba(255, 122, 89, 0.45), 0 0 0 0 rgba(255, 122, 89, 0); }
 }
+
+[data-testid="stPopover"] > button {
+  width: auto !important;
+  min-width: unset !important;
+  background: linear-gradient(135deg, #FF9A6B, #FF5E62) !important;
+  color: #fff !important;
+  border: 2px solid rgba(255, 255, 255, 0.85) !important;
+  border-radius: 999px !important;
+  padding: 0.7rem 1.35rem !important;
+  animation: chatPulse 2.4s infinite !important;
+  transition: transform 0.2s ease !important;
+}
+
+[data-testid="stPopover"] > button:hover {
+  transform: translateY(-3px) scale(1.03) !important;
+}}
 [data-testid="stPopover"] > button p {
   color: #fff !important;
   font-weight: 700 !important;
