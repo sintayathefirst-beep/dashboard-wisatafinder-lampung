@@ -888,8 +888,8 @@ def main() -> None:
     k2.metric("Rata-rata rating", f"{f['rating'].mean():.2f}" if len(f) else "-", border=True)
     k3.metric("Total ulasan", f"{int(f['jumlah_ulasan'].sum()):,}", border=True)
     k4.metric("Kabupaten/kota", int(f["kabupaten_kota"].nunique()), border=True)
-    t_find, t_map, t_km, t_ai, t_fav, t_info = st.tabs(
-        ["🏝️ Jelajahi Wisata", "🗺️ Peta & Grafik", "🔬 Analisis K-Means", "🤖 Asisten AI", "❤️ Favorit", "📋 Informasi Dataset"])
+    t_find, t_map, t_km, t_fav, t_info = st.tabs(
+        ["🏝️ Jelajahi Wisata", "🗺️ Peta & Grafik", "🔬 Analisis K-Means", "❤️ Favorit", "📋 Informasi Dataset"])
 
     with t_find:
         st.caption(f"Menampilkan {min(st.session_state.shown, len(f)):,} dari {len(f):,} hasil")
@@ -965,31 +965,6 @@ def main() -> None:
             st.info("Jumlah ulasan online menggambarkan popularitas digital, bukan jumlah kunjungan sebenarnya. "
                     "Data resmi 2024 mencatat 17.875.613 perjalanan ke Lampung, dan Bandar Lampung tertinggi dengan 3.672.889 perjalanan (dikutip dari jurnal).")
 
-    with t_ai:
-        key = get_api_key(st.text_input("Anthropic API Key (opsional)", type="password", placeholder="sk-ant-…"))
-        st.caption("Mode: " + ("🤖 Claude AI + data + hasil jurnal" if key else "Logika Pandas + hasil jurnal. Isi API key (atau ANTHROPIC_API_KEY di Secrets) untuk mode AI penuh"))
-        samples = ["Wisata rating tertinggi di Pesawaran?", "Bandar Lampung masuk klaster mana?",
-                   "Berapa Silhouette Score K=2 dan K=3?", "Pantai paling banyak ulasan?"]
-        clicked = None
-        for c, s in zip(st.columns(4), samples):
-            if c.button(s, key=f"s_{s}", width="stretch"):
-                clicked = s
-        st.session_state.setdefault("chat", [{"role": "assistant", "content":
-            f"Hai! Tanyakan apa saja soal **{len(df):,} destinasi wisata Lampung** 🌴"}])
-        for m in st.session_state.chat:
-            with st.chat_message(m["role"]):
-                st.markdown(m["content"])
-        prompt = clicked or st.chat_input("Tulis pertanyaanmu tentang wisata Lampung…")
-        if prompt:
-            st.session_state.chat.append({"role": "user", "content": prompt})
-            with st.chat_message("user"):
-                st.markdown(prompt)
-            with st.chat_message("assistant"):
-                with st.spinner("Mencari jawaban…"):
-                    reply = (answer_claude(prompt, df, key) if key else None) or answer_pandas(prompt, df)
-                    st.markdown(reply)
-            st.session_state.chat.append({"role": "assistant", "content": reply})
-
     with t_fav:
         fav_df = df.loc[sorted(st.session_state.favs)] if st.session_state.favs else df.iloc[0:0]
         if fav_df.empty:
@@ -1020,7 +995,33 @@ def main() -> None:
         st.dataframe(info[show], width="stretch", hide_index=True, height=360)
         st.download_button("Unduh CSV", info[show].to_csv(index=False).encode("utf-8-sig"),
                            "wisata_lampung_bersih.csv", "text/csv", icon=":material/download:")
+    with st.popover("💬 Chatbot"):
+        st.markdown("**💬 Chatbot Wisata Lampung**")
+        key = get_api_key(
+            st.text_input("Anthropic API Key (opsional)", type="password", placeholder="sk-ant-…", key="chat_api_key")
+        )
+        chat_box = st.container(height=320)
 
+        with st.form("chatbot_form", clear_on_submit=True):
+            c_in, c_btn = st.columns([4, 1])
+            prompt = c_in.text_input("Tanya wisata", placeholder="Tulis pertanyaanmu…", label_visibility="collapsed")
+            kirim = c_btn.form_submit_button("Kirim", type="primary", use_container_width=True)
+
+        st.session_state.setdefault("chat", [{
+            "role": "assistant",
+            "content": f"Hai! Tanyakan apa saja soal **{len(df):,} destinasi wisata Lampung** 🌴",
+        }])
+
+        if kirim and prompt.strip():
+            q_text = prompt.strip()
+            st.session_state.chat.append({"role": "user", "content": q_text})
+            reply = (answer_claude(q_text, df, key) if key else None) or answer_pandas(q_text, df)
+            st.session_state.chat.append({"role": "assistant", "content": reply})
+
+        with chat_box:
+            for m in st.session_state.chat:
+                with st.chat_message(m["role"]):
+                    st.markdown(m["content"])
 
 if __name__ == "__main__":
     main()
