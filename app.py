@@ -920,7 +920,7 @@ def main() -> None:
             icon=":material/restart_alt:",
             width="stretch",
         )
-
+        st.caption(f"Serper aktif: {bool(st.secrets.get('SERPER_API_KEY'))}")
     f = df
     if st.session_state.regions:
         f = f[f["kabupaten_kota"].isin(st.session_state.regions)]
