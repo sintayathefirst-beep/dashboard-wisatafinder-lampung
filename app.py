@@ -136,7 +136,9 @@ header[data-testid="stHeader"] {
 .hero p { max-width:640px; margin:0 auto 1.4rem; font-size:1.02rem; font-weight:500; line-height:1.6; color:#fff; }
 .picks { display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem; }
 .pick { background:rgba(11,79,108,.5); backdrop-filter:blur(8px); border:1px solid rgba(255,255,255,.3);
-  border-radius:999px; padding:.45rem .95rem; font-size:.86rem; font-weight:700; }
+  border-radius:999px; padding:.45rem .95rem; font-size:.86rem; font-weight:700;
+  color:#fff !important; text-decoration:none !important; transition:transform .15s, background .15s; }
+a.pick:hover { background:rgba(11,79,108,.85); transform:translateY(-2px); color:#fff !important; }
 .pick b { color:#FFD166; }
 
 .feat { background:#fff; border:1px solid #DCEBF1; border-radius:16px; padding:.9rem 1rem; height:100%; }
@@ -869,7 +871,10 @@ def main() -> None:
         else:
             bg, cap = sc[1], f"{sc[2]} {sc[0]} di Lampung"
         slides += f'<div class="slide" style="--i:{i};background-image:{SHADE},{bg}"><span class="cap">{cap}</span></div>'
-    picks_html = "".join(f'<span class="pick">{html.escape(r.tempat)} <b>★ {r.rating:.1f}</b></span>' for r in plist)
+    picks_html = "".join(
+        f'<a class="pick" href="{safe_url(maps_url(r.tempat, r.kabupaten_kota))}" target="_blank" rel="noopener noreferrer">{html.escape(r.tempat)} <b>★ {r.rating:.1f}</b></a>'
+        for r in plist
+    )
     st.markdown(
         f'<div class="hero"><div class="slides">{slides}</div>'
         f'<span class="hero-badge">🏖️ {len(df):,} destinasi • {df["kabupaten_kota"].nunique()} kabupaten/kota</span>'
