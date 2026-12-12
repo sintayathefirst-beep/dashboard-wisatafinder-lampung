@@ -348,9 +348,27 @@ def parse_brave(data: dict) -> Optional[str]:
             return src
     return None
 
+def _post_json(url: str, payload: dict, headers: dict, timeout: int = 6) -> dict:
+    body = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=body,
+        headers={"Content-Type": "application/json", "User-Agent": "WeekendFinderLampung/1.0", **headers},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
 
-def fetch_photo(name: str, region: str, brave_key: Optional[str]) -> Optional[str]:
-    """Urutan: Brave Image Search (jika ada key) -> Wikipedia -> Wikimedia Commons."""
+
+def parse_serper(data: dict) -> Optional[str]:
+    for it in data.get("images") or []:
+        src = it.get("imageUrl") or it.get("thumbnailUrl")
+        if src:
+            return src
+    return None
+
+def fetch_photo(name: str, region: str, brave_key: Optional[str], serper_key: Optional[str] = None) -> Optional[str]:
+    """Urutan: Serper Google Images -> Brave -> Wikipedia -> Wikimedia Commons."""
     wp = urllib.parse.urlencode({
         "action": "query", "generator": "search", "gsrsearch": f"{name} {region} Lampung", "gsrnamespace": 0,
         "gsrlimit": 3, "prop": "pageimages", "piprop": "thumbnail", "pithumbsize": 960, "format": "json"})
@@ -358,6 +376,12 @@ def fetch_photo(name: str, region: str, brave_key: Optional[str]) -> Optional[st
         "action": "query", "generator": "search", "gsrsearch": f"{name} Lampung", "gsrnamespace": 6, "gsrlimit": 5,
         "prop": "imageinfo", "iiprop": "url", "iiurlwidth": 960, "format": "json"})
     steps = []
+    if serper_key:
+        steps.append(lambda: parse_serper(_post_json(
+            "https://google.serper.dev/images",
+            {"q": f"{name} {region} Lampung", "gl": "id", "hl": "id", "num": 3},
+            {"X-API-KEY": serper_key},
+        )))
     if brave_key:
         bq = urllib.parse.urlencode({"q": f"{name} {region} Lampung", "count": 3, "safesearch": "strict"})
         steps.append(lambda: parse_brave(_get_json("https://api.search.brave.com/res/v1/images/search?" + bq,
@@ -372,7 +396,6 @@ def fetch_photo(name: str, region: str, brave_key: Optional[str]) -> Optional[st
         if url:
             return url
     return None
-
 
 @st.cache_resource
 def photo_store() -> dict:
@@ -439,8 +462,12 @@ def get_photos(items: list) -> dict:
             brave_key = st.secrets.get("BRAVE_API_KEY") or os.environ.get("BRAVE_API_KEY")
         except Exception:
             brave_key = os.environ.get("BRAVE_API_KEY")
-        with ThreadPoolExecutor(max_workers=8) as ex:
-            for key, url in zip(todo, ex.map(lambda x: fetch_photo(x[0], x[1], brave_key), todo)):
+        try:
+            serper_key = st.secrets.get("SERPER_API_KEY") or os.environ.get("SERPER_API_KEY")
+        except Exception:
+            serper_key = os.environ.get("SERPER_API_KEY")
+        with ThreadPoolExecutor(max_workers=4) as ex:
+            for key, url in zip(todo, ex.map(lambda x: fetch_photo(x[0], x[1], brave_key, serper_key), todo)):
                 store[key] = url
 
     return {(n, r): (f or local_hits.get((n, r)) or store.get((n, r))) for n, r, f in items}
