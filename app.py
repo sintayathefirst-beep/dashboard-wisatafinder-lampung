@@ -199,7 +199,7 @@ label[data-testid="stWidgetLabel"] p { font-weight:700; font-size:.85rem; color:
   100% { box-shadow: 0 6px 20px rgba(255, 122, 89, 0.45), 0 0 0 0 rgba(255, 122, 89, 0); }
 }
 
-[data-testid="stPopover"] > button {
+[data-testid="stPopover"] button {
   width: auto !important;
   min-width: unset !important;
   background: linear-gradient(135deg, #FF9A6B, #FF5E62) !important;
