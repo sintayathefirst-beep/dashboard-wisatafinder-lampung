@@ -823,7 +823,7 @@ def main() -> None:
                 <style>
                 section[data-testid="stSidebar"] {{
                     background-image:
-                        linear-gradient(rgba(243, 249, 251, 0.55), rgba(243, 249, 251, 0.65)),
+                        linear-gradient(rgba(243, 249, 251, 0.35), rgba(243, 249, 251, 0.45)),
                         url("data:image/jpeg;base64,{b64_bg}");
                     background-size: cover;
                     background-position: center;
