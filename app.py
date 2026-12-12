@@ -842,6 +842,7 @@ def main() -> None:
         else:
             bg, cap = sc[1], f"{sc[2]} {sc[0]} di Lampung"
         slides += f'<div class="slide" style="--i:{i};background-image:{SHADE},{bg}"><span class="cap">{cap}</span></div>'
+    picks_html = "".join(f'<span class="pick">{html.escape(r.tempat)} <b>★ {r.rating:.1f}</b></span>' for r in plist)
     st.markdown(
         f'<div class="hero"><div class="slides">{slides}</div>'
         f'<span class="hero-badge">🏖️ {len(df):,} destinasi • {df["kabupaten_kota"].nunique()} kabupaten/kota</span>'
