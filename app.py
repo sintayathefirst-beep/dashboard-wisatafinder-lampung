@@ -819,16 +819,29 @@ def main() -> None:
     plist = list(df[df["jumlah_ulasan"] >= 100].sort_values(["rating", "jumlah_ulasan"], ascending=False).head(4).itertuples())
     with st.spinner("Menyiapkan foto…"):
         photos = get_photos([(r.tempat, r.kabupaten_kota, r.foto) for r in plist])
+
+    # Masukkan daftar foto pilihan Anda di sini (bisa 1 foto atau beberapa foto)
+    hero_files = [
+        Path("assets/background1.jpg"),
+        # Path("assets/wisata/Labuhan-Jukung-Beach.jpg"),
+        # Path("assets/wisata/Bendungan-Batu-Tagi.jpg"),
+    ]
+    hero_uris = []
+    for hp in hero_files:
+        if hp.exists():
+            mime = "image/png" if hp.suffix.lower() == ".png" else "image/jpeg"
+            b64 = base64.b64encode(hp.read_bytes()).decode("ascii")
+            label = hp.stem.replace("-", " ").replace("_", " ").title()
+            hero_uris.append((f"url('data:{mime};base64,{b64}')", f"📸 {label} • Lampung"))
+
     slides = ""
     for i in range(4):
         sc = SCENES[i]
-        url = photos.get((plist[i].tempat, plist[i].kabupaten_kota)) if i < len(plist) else None
-        if url:
-            bg, cap = f"url('{safe_url(url)}')", f"📸 {html.escape(plist[i].tempat)} • {html.escape(plist[i].kabupaten_kota)}"
+        if hero_uris:
+            bg, cap = hero_uris[i % len(hero_uris)]
         else:
             bg, cap = sc[1], f"{sc[2]} {sc[0]} di Lampung"
         slides += f'<div class="slide" style="--i:{i};background-image:{SHADE},{bg}"><span class="cap">{cap}</span></div>'
-    picks_html = "".join(f'<span class="pick">{html.escape(r.tempat)} <b>★ {r.rating:.1f}</b></span>' for r in plist)
     st.markdown(
         f'<div class="hero"><div class="slides">{slides}</div>'
         f'<span class="hero-badge">🏖️ {len(df):,} destinasi • {df["kabupaten_kota"].nunique()} kabupaten/kota</span>'
