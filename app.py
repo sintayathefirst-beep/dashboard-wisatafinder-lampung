@@ -187,6 +187,9 @@ label[data-testid="stWidgetLabel"] p { font-weight:700; font-size:.85rem; color:
   position: fixed !important;
   top: 14px;
   right: 24px;
+  left: auto !important;
+  width: fit-content !important;
+  max-width: fit-content !important;
   z-index: 9999;
 }
 [data-testid="stPopover"] > button {
