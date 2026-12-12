@@ -882,9 +882,14 @@ def main() -> None:
         '<p>Cari pantai, pulau, air terjun, dan taman terbaik. Bandingkan rating, lihat peta, dan tanya asisten pintar dalam satu tempat.</p>'
         f'<div class="picks"><span class="pick">✨ Pilihan:</span>{picks_html}</div></div>', unsafe_allow_html=True)
 
-    feats = [("⭐ Rating Nyata", "Skor dan jumlah ulasan tiap tempat"), ("🔬 Analisis K-Means", "Klaster wisata per kabupaten/kota"),
-             ("🤖 Asisten AI", "Tanya soal wisata dan hasil jurnal"), ("⬇️ Data Terbuka", "Unduh dataset bersih (CSV)")]
-    for col, (t, d) in zip(st.columns(4), feats):
+    feats = [
+        ("🏝️ Jelajahi Wisata", "Skor, ulasan, dan foto tiap tempat"),
+        ("🗺️ Peta & Grafik", "Sebaran lokasi dan diagram wisata"),
+        ("🔬 Analisis K-Means", "Klaster wisata per kabupaten/kota"),
+        ("❤️ Favorit", "Daftar destinasi pilihan yang disimpan"),
+        ("📋 Informasi Dataset", "Ringkasan dan unduh data bersih (CSV)"),
+    ]
+    for col, (t, d) in zip(st.columns(5), feats):
         col.markdown(f'<div class="feat"><div class="t">{t}</div><div class="d">{d}</div></div>', unsafe_allow_html=True)
     st.write("")
 
