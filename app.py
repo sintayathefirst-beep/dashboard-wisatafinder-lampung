@@ -1022,8 +1022,8 @@ def main() -> None:
         key = get_api_key(
             st.text_input("Anthropic API Key (opsional)", type="password", placeholder="sk-ant-…", key="chat_api_key")
         )
-        chat_box = st.container(height=320)
 
+        # Kotak pertanyaan & tombol Kirim sekarang di atas
         with st.form("chatbot_form", clear_on_submit=True):
             c_in, c_btn = st.columns([4, 1])
             prompt = c_in.text_input("Tanya wisata", placeholder="Tulis pertanyaanmu…", label_visibility="collapsed")
@@ -1040,11 +1040,11 @@ def main() -> None:
             reply = (answer_claude(q_text, df, key) if key else None) or answer_pandas(q_text, df)
             st.session_state.chat.append({"role": "assistant", "content": reply})
 
-        with chat_box:
+        # Riwayat chat ditampilkan di bawah kotak pertanyaan
+        with st.container(height=320):
             for m in st.session_state.chat:
                 with st.chat_message(m["role"]):
                     st.markdown(m["content"])
-
 if __name__ == "__main__":
     main()
 # assets
