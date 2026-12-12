@@ -192,7 +192,7 @@ label[data-testid="stWidgetLabel"] p { font-weight:700; font-size:.85rem; color:
   max-width: fit-content !important;
   z-index: 9999;
 }
-[data-testid="stPopover"] > button {
+
 @keyframes chatPulse {
   0%   { box-shadow: 0 6px 20px rgba(255, 122, 89, 0.45), 0 0 0 0 rgba(255, 122, 89, 0.55); }
   70%  { box-shadow: 0 6px 20px rgba(255, 122, 89, 0.45), 0 0 0 12px rgba(255, 122, 89, 0); }
@@ -213,7 +213,7 @@ label[data-testid="stWidgetLabel"] p { font-weight:700; font-size:.85rem; color:
 
 [data-testid="stPopover"] > button:hover {
   transform: translateY(-3px) scale(1.03) !important;
-}}
+}
 [data-testid="stPopover"] > button p {
   color: #fff !important;
   font-weight: 700 !important;
