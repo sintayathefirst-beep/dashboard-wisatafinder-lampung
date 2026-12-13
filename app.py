@@ -83,6 +83,8 @@ CSS = """
 html, body, [class*="css"], .stApp { font-family: 'Plus Jakarta Sans', sans-serif; color: #0F2A3A; }
 .stApp { background: #F3F9FB; }
 header[data-testid="stHeader"] {
+  position: absolute !important;
+  top: 0 !important;
   background: transparent !important;
   pointer-events: none;
 }
