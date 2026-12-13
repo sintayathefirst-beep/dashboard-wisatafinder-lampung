@@ -875,7 +875,10 @@ def main() -> None:
 
     # Masukkan daftar foto pilihan Anda di sini (bisa 1 foto atau beberapa foto)
     hero_files = [
-        Path("assets/background1.jpg"),
+        Path("assets/Air-Terjun-Way-Lalaan.webp"),
+        Path("assets/Gunung-Tanggamus.jpeg"),
+        Path("assets/Pulau-Pahawang-Kecil.webp"),
+        Path("assets/Way-Kambas.webp"),
         # Path("assets/wisata/Labuhan-Jukung-Beach.jpg"),
         # Path("assets/wisata/Bendungan-Batu-Tagi.jpg"),
     ]
