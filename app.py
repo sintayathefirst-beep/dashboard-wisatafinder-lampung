@@ -83,9 +83,12 @@ CSS = """
 html, body, [class*="css"], .stApp { font-family: 'Plus Jakarta Sans', sans-serif; color: #0F2A3A; }
 .stApp { background: #F3F9FB; }
 header[data-testid="stHeader"] {
-  background: transparent;
-  height: 0 !important;
-  min-height: 0 !important;
+  background: transparent !important;
+  pointer-events: none;
+}
+header[data-testid="stHeader"] button,
+[data-testid="stSidebarCollapsedControl"] {
+  pointer-events: auto;
 }
 .block-container, [data-testid="stMainBlockContainer"] {
   max-width: 100% !important;
@@ -93,12 +96,14 @@ header[data-testid="stHeader"] {
   padding-left: 1.5rem !important;
   padding-right: 1.5rem !important;
   padding-bottom: 3rem;
-}/* Rapatkan bagian atas sidebar */
+}
+/* Rapatkan bagian atas sidebar tanpa menghilangkan tombol tutup (<<) */
 [data-testid="stSidebarHeader"] {
- display: none !important;
+  height: 2.2rem !important;
+  padding: 0.35rem 1rem 0 !important;
 }
 [data-testid="stSidebarUserContent"] {
-  padding-top: 0.8rem !important;
+  padding-top: 0rem !important;
 }
 .topbar { display:flex; align-items:center; justify-content:space-between; padding:.2rem .3rem .9rem; }
 .brand { font-weight:800; font-size:1.35rem; color:#0B4F6C; }
