@@ -92,6 +92,15 @@ header[data-testid="stHeader"] button,
 [data-testid="stSidebarCollapsedControl"] {
   pointer-events: auto;
 }
+/* Sembunyikan Share ★ ✏️ saat tidak disentuh, muncul saat kursor di pojok kanan atas */
+[data-testid="stToolbar"] {
+  opacity: 0 !important;
+  pointer-events: auto !important;
+  transition: opacity 0.2s ease;
+}
+[data-testid="stToolbar"]:hover {
+  opacity: 1 !important;
+}
 .block-container, [data-testid="stMainBlockContainer"] {
   max-width: 100% !important;
   padding-top: 0rem !important;
