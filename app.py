@@ -777,7 +777,44 @@ def answer_pandas(query: str, df: pd.DataFrame) -> str:
         return f"**{scope}**: {len(w):,} destinasi, rata-rata ⭐ {w['rating'].mean():.2f}.\n\n" + fmt(w.sort_values(["rating", "jumlah_ulasan"], ascending=False))
     return ("Halo! Coba tanyakan:\n- *Wisata rating tertinggi di Pesawaran?*\n- *Berapa jumlah wisata per kabupaten?*\n"
             "- *Pantai paling banyak ulasan di Lampung Selatan*\n- *Rekomendasi air terjun terbaik*")
+def get_gemini_key() -> Optional[str]:
+    try:
+        return st.secrets.get("GEMINI_API_KEY") or os.environ.get("GEMINI_API_KEY")
+    except Exception:
+        return os.environ.get("GEMINI_API_KEY")
 
+
+def answer_gemini(prompt: str, df: pd.DataFrame, key: str) -> Optional[str]:
+    if not key:
+        return None
+    top_places = ", ".join(
+        f"{r.tempat} ({r.kabupaten_kota}, {r.rating:.1f}★, {r.jumlah_ulasan:,} ulasan)"
+        for r in df.sort_values(["rating", "jumlah_ulasan"], ascending=False).head(8).itertuples()
+    )
+    sys_ctx = (
+        f"Kamu asisten cerdas dashboard WisataFinder Lampung. Jawab singkat dan jelas dalam bahasa Indonesia "
+        f"hanya berdasarkan ringkasan data berikut: total {len(df):,} destinasi di {df['kabupaten_kota'].nunique()} "
+        f"kabupaten/kota, rata-rata rating {df['rating'].mean():.2f}. "
+        f"Contoh destinasi unggulan: {top_places}. "
+        f"Klaster K-Means (K=3): Klaster popularitas sangat tinggi = Bandar Lampung; "
+        f"ulasan rendah rating tinggi = Lampung Barat & Pesisir Barat; lainnya popularitas sedang.\n\n"
+        f"Pertanyaan pengguna: {prompt}"
+    )
+    for model in ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash"):
+        try:
+            res = _post_json(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                {"contents": [{"parts": [{"text": sys_ctx}]}]},
+                {"x-goog-api-key": key},
+                timeout=12,
+            )
+            parts = (((res.get("candidates") or [{}])[0].get("content") or {}).get("parts") or [])
+            text = "".join(p.get("text", "") for p in parts).strip()
+            if text:
+                return text
+        except Exception:
+            continue
+    return None
 
 def get_api_key(manual: str) -> Optional[str]:
     if manual.strip():
@@ -1113,9 +1150,7 @@ def main() -> None:
                            "wisata_lampung_bersih.csv", "text/csv", icon=":material/download:")
     with st.popover("💬 Chatbot"):
         st.markdown("**💬 Chatbot Wisata Lampung**")
-        key = get_api_key(
-            st.text_input("Anthropic API Key (opsional)", type="password", placeholder="sk-ant-…", key="chat_api_key")
-        )
+        key = get_gemini_key()
 
         # Kotak pertanyaan & tombol Kirim sekarang di atas
         with st.form("chatbot_form", clear_on_submit=True):
@@ -1131,7 +1166,7 @@ def main() -> None:
         if kirim and prompt.strip():
             q_text = prompt.strip()
             st.session_state.chat.append({"role": "user", "content": q_text})
-            reply = (answer_claude(q_text, df, key) if key else None) or answer_pandas(q_text, df)
+            reply = (answer_gemini(q_text, df, key) if key else None) or answer_pandas(q_text, df)
             st.session_state.chat.append({"role": "assistant", "content": reply})
 
         # Riwayat chat ditampilkan di bawah kotak pertanyaan
