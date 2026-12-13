@@ -97,13 +97,20 @@ header[data-testid="stHeader"] button,
   padding-right: 1.5rem !important;
   padding-bottom: 3rem;
 }
-/* Rapatkan bagian atas sidebar tanpa menghilangkan tombol tutup (<<) */
+/* Sejajarkan tombol tutup (<<) satu baris dengan WisataFinder Lampung */
 [data-testid="stSidebarHeader"] {
-  height: 2.2rem !important;
-  padding: 0.35rem 1rem 0 !important;
+  position: absolute !important;
+  top: 0.75rem !important;
+  right: 0.55rem !important;
+  left: auto !important;
+  width: auto !important;
+  height: auto !important;
+  padding: 0 !important;
+  z-index: 10 !important;
+  background: transparent !important;
 }
 [data-testid="stSidebarUserContent"] {
-  padding-top: 0rem !important;
+  padding-top: 0.85rem !important;
 }
 .topbar { display:flex; align-items:center; justify-content:space-between; padding:.2rem .3rem .9rem; }
 .brand { font-weight:800; font-size:1.35rem; color:#0B4F6C; }
@@ -192,12 +199,13 @@ label[data-testid="stWidgetLabel"] p { font-weight:700; font-size:.85rem; color:
 /* Tombol Chatbot mengambang di pojok kanan bawah */
 [data-testid="stPopover"] {
   position: fixed !important;
-  top: 14px;
-  right: 24px;
+  top: 56px !important;
+  bottom: auto !important;
+  right: 24px !important;
   left: auto !important;
   width: fit-content !important;
   max-width: fit-content !important;
-  z-index: 9999;
+  z-index: 9999 !important;
 }
 
 @keyframes chatPulse {
@@ -929,7 +937,7 @@ def main() -> None:
                 unsafe_allow_html=True,
             )
         st.markdown(
-            '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:0.85rem;margin-bottom:0.85rem;border-bottom:1px solid #DCEBF1;">'
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-right:2.2rem;padding-bottom:0.85rem;margin-bottom:0.85rem;border-bottom:1px solid #DCEBF1;">'
             '<div>'
             '<div class="brand" style="font-size:1.12rem;line-height:1.2;">🏖️ Wisata<span>Finder</span> Lampung</div>'
             '<div class="topnote" style="font-size:0.75rem;">Rating &amp; ulasan wisata sekitar Lampung</div>'
