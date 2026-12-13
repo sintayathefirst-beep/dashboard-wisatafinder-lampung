@@ -787,19 +787,49 @@ def get_gemini_key() -> Optional[str]:
 def answer_gemini(prompt: str, df: pd.DataFrame, key: str) -> Optional[str]:
     if not key:
         return None
+
+    # 1. Cari baris data yang cocok dengan kata kunci pertanyaan user
+    stop = {"wisata", "tempat", "lampung", "rating", "dimana", "berapa", "yang", "untuk", "apa", "ada", "rekomendasi", "paling"}
+    tokens = [t for t in re.findall(r"[a-z0-9]+", prompt.lower()) if len(t) >= 3 and t not in stop]
+
+    matched_txt = "Tidak ada kecocokan langsung di dataset."
+    if tokens:
+        pola = "|".join(map(re.escape, tokens))
+        mask = (
+            df["tempat"].str.lower().str.contains(pola, na=False)
+            | df["kabupaten_kota"].str.lower().str.contains(pola, na=False)
+            | df["kategori"].str.lower().str.contains(pola, na=False)
+        )
+        hit = df[mask].sort_values(["jumlah_ulasan", "rating"], ascending=False).head(15)
+        if not hit.empty:
+            matched_txt = "; ".join(
+                f"{r.tempat} ({r.kabupaten_kota}, {r.kategori}, {r.rating:.1f}★, {r.jumlah_ulasan:,} ulasan)"
+                for r in hit.itertuples()
+            )
+
+    # 2. Ringkasan per kabupaten/kota + destinasi terpopuler
+    rekap_kab = "; ".join(
+        f"{k}: {int(v.n)} wisata ({v.r:.2f}★)"
+        for k, v in df.groupby("kabupaten_kota").agg(n=("tempat", "count"), r=("rating", "mean")).sort_values("n", ascending=False).iterrows()
+    )
     top_places = ", ".join(
         f"{r.tempat} ({r.kabupaten_kota}, {r.rating:.1f}★, {r.jumlah_ulasan:,} ulasan)"
-        for r in df.sort_values(["rating", "jumlah_ulasan"], ascending=False).head(8).itertuples()
+        for r in df.sort_values(["jumlah_ulasan", "rating"], ascending=False).head(8).itertuples()
     )
+
     sys_ctx = (
         f"Kamu asisten cerdas dashboard WisataFinder Lampung. Jawab singkat dan jelas dalam bahasa Indonesia "
-        f"hanya berdasarkan ringkasan data berikut: total {len(df):,} destinasi di {df['kabupaten_kota'].nunique()} "
-        f"kabupaten/kota, rata-rata rating {df['rating'].mean():.2f}. "
-        f"Contoh destinasi unggulan: {top_places}. "
-        f"Klaster K-Means (K=3): Klaster popularitas sangat tinggi = Bandar Lampung; "
+        f"berdasarkan data berikut:\n"
+        f"- Total dataset: {len(df):,} destinasi di {df['kabupaten_kota'].nunique()} kabupaten/kota, rata-rata rating {df['rating'].mean():.2f}.\n"
+        f"- Data yang cocok dengan pertanyaan: {matched_txt}\n"
+        f"- Destinasi terpopuler: {top_places}.\n"
+        f"- Sebaran per kabupaten/kota: {rekap_kab}.\n"
+        f"- Klaster K-Means (K=3): Klaster popularitas sangat tinggi = Bandar Lampung; "
         f"ulasan rendah rating tinggi = Lampung Barat & Pesisir Barat; lainnya popularitas sedang.\n\n"
+        f"Utamakan menjawab dari 'Data yang cocok dengan pertanyaan' jika tersedia. "
         f"Pertanyaan pengguna: {prompt}"
     )
+
     for model in ("gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash"):
         try:
             res = _post_json(
@@ -815,7 +845,6 @@ def answer_gemini(prompt: str, df: pd.DataFrame, key: str) -> Optional[str]:
         except Exception:
             continue
     return None
-
 def get_api_key(manual: str) -> Optional[str]:
     if manual.strip():
         return manual.strip()
